@@ -1,0 +1,33 @@
+// atto-storage: Atto contract fixture — NOT_EXECUTED.
+//
+// The org language policy (README.md) names Rust and Atto as the only
+// implementation and testing languages. tests/model.rs carries the Rust
+// contract model; this file mirrors the same rules in Atto. The Atto
+// backend for this repo has not been verified yet, so every case here is
+// NOT_EXECUTED until a backend lands and this file actually runs. Skipped
+// cases never count as passing.
+use namespace storage;
+
+// Positive: a write is durable before its acknowledgment. The ack fires
+// after the fsync, never before — an ack is a durability promise.
+pub fnc ack_after_durable(int fsynced) -> bool {
+  return fsynced == 1;
+}
+
+// Positive: a read observes its own writes. A client always sees what it
+// wrote, on any replica it reads from.
+pub fnc read_your_writes(int observed) -> bool {
+  return observed == 1;
+}
+
+// Negative: a corrupt segment is detected, not served. A checksum
+// mismatch quarantines the segment; it is never returned as data.
+pub fnc corruption_detected(int checksum_ok) -> bool {
+  return checksum_ok == 1;
+}
+
+// Positive: compaction preserves live data. A compacted store keeps
+// every live key; only dead entries are removed.
+pub fnc compaction_preserves(int live_keys_kept, int live_keys_total) -> bool {
+  return live_keys_kept == live_keys_total;
+}
